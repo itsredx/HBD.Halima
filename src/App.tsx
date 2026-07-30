@@ -210,39 +210,80 @@ export default function App() {
 
       {/* Floating Return Button in 3D Fireworks View */}
       {isFinaleViewActive && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          style={{
-            position: 'fixed',
-            top: '24px',
-            right: '24px',
-            zIndex: 90,
-            pointerEvents: 'auto',
-          }}
-        >
-          <button
-            onClick={() => setIsFinaleViewActive(false)}
+        <>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
             style={{
-              background: 'linear-gradient(135deg, #d4567a, #ff69b4)',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '30px',
-              padding: '12px 24px',
-              fontSize: '0.95rem',
-              fontWeight: 600,
-              boxShadow: '0 8px 24px rgba(212, 86, 122, 0.4), 0 0 16px rgba(255, 105, 180, 0.3)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              backdropFilter: 'blur(8px)',
+              position: 'fixed',
+              top: '24px',
+              right: '24px',
+              zIndex: 90,
+              pointerEvents: 'auto',
             }}
           >
-            🎬 Return to Celebration Videos
-          </button>
-        </motion.div>
+            <button
+              onClick={() => setIsFinaleViewActive(false)}
+              style={{
+                background: 'linear-gradient(135deg, #d4567a, #ff69b4)',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '30px',
+                padding: '12px 24px',
+                fontSize: '0.95rem',
+                fontWeight: 600,
+                boxShadow: '0 8px 24px rgba(212, 86, 122, 0.4), 0 0 16px rgba(255, 105, 180, 0.3)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
+              🎬 Return to Celebration Videos
+            </button>
+          </motion.div>
+
+          {/* Created by Red X Link */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            style={{
+              position: 'fixed',
+              bottom: '65px',
+              right: '24px',
+              zIndex: 90,
+              pointerEvents: 'auto',
+            }}
+          >
+            <a
+              href="https://red-x.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: 'rgba(255, 255, 255, 0.9)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                border: '1.5px solid rgba(255, 182, 193, 0.8)',
+                borderRadius: '20px',
+                padding: '8px 16px',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                color: '#d4567a',
+                textDecoration: 'none',
+                boxShadow: '0 8px 20px rgba(212, 86, 122, 0.25)',
+                transition: 'transform 0.2s',
+              }}
+            >
+              Created by <span style={{ color: '#ff1493', fontWeight: 700 }}>Red X</span> 🚀
+            </a>
+          </motion.div>
+        </>
       )}
+
 
 
       <MusicPlayer />
