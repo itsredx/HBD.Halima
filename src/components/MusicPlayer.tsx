@@ -26,37 +26,42 @@ export default function MusicPlayer() {
 
   const currentTrack = PLAYLIST[trackIndex]
 
-  // Auto-play next track when current track changes
+  // ── Autoplay on mount ──────────────────────────────────────────────────
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.load()
-      if (isPlaying) {
-        audioRef.current.play().catch(() => { /* Autoplay fallback */ })
-      }
+    if (!audioRef.current) return
+
+    // Attempt immediate autoplay
+    audioRef.current
+      .play()
+      .then(() => setIsPlaying(true))
+      .catch(() => {
+        // Browser blocked autoplay — play on first user interaction
+        const resume = () => {
+          if (audioRef.current) {
+            audioRef.current
+              .play()
+              .then(() => setIsPlaying(true))
+              .catch(() => { /* still blocked, give up silently */ })
+          }
+          window.removeEventListener('scroll', resume)
+          window.removeEventListener('click', resume)
+          window.removeEventListener('touchstart', resume)
+        }
+
+        window.addEventListener('scroll', resume, { once: true })
+        window.addEventListener('click', resume, { once: true })
+        window.addEventListener('touchstart', resume, { once: true })
+      })
+  }, [])
+
+  // ── Sync audio when track changes ────────────────────────────────────
+  useEffect(() => {
+    if (!audioRef.current) return
+    audioRef.current.load()
+    if (isPlaying) {
+      audioRef.current.play().catch(() => { /* Autoplay fallback */ })
     }
   }, [trackIndex])
-
-  // Autoplay on first user interaction if blocked by browser policy
-  useEffect(() => {
-    const handleFirstInteraction = () => {
-      if (audioRef.current && !isPlaying) {
-        audioRef.current
-          .play()
-          .then(() => setIsPlaying(true))
-          .catch(() => { /* Autoplay fallback */ })
-      }
-      window.removeEventListener('scroll', handleFirstInteraction)
-      window.removeEventListener('click', handleFirstInteraction)
-    }
-
-    window.addEventListener('scroll', handleFirstInteraction, { once: true })
-    window.addEventListener('click', handleFirstInteraction, { once: true })
-
-    return () => {
-      window.removeEventListener('scroll', handleFirstInteraction)
-      window.removeEventListener('click', handleFirstInteraction)
-    }
-  }, [isPlaying])
 
   const togglePlay = () => {
     if (!audioRef.current) return
