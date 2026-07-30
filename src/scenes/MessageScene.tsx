@@ -19,7 +19,6 @@ function MessageScene() {
 
     // Calculate local scene progress for envelope unfolding (0.68 to 0.85)
     const localProg = sceneProgress(progress, 0.68, 0.85)
-    const eased = smoothstep(localProg)
 
     // Entrance scale & positioning
     if (localProg < 0.2) {

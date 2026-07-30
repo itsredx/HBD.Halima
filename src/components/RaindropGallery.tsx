@@ -1,5 +1,4 @@
-import { useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence } from 'framer-motion'
 import { useScrollStore } from '../store/scrollStore'
 
 // ── Photo Memory Data Array ─────────────────────────────────────────────

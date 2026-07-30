@@ -44,10 +44,6 @@ function SideFlapGeometry({ side }: { side: 'left' | 'right' }) {
   return <primitive object={geom} attach="geometry" />
 }
 
-interface Envelope3DProps {
-  progress: number // Local progress 0 to 1
-}
-
 // ── 3D Envelope & Unfolding Paper ─────────────────────────────────────────
 export default function Envelope3D({ progress }: { progress: number }) {
   const groupRef = useRef<THREE.Group>(null)
