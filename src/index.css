@@ -1,0 +1,133 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  background: #0a0510;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  color: #fff;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.app-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#scroll-content {
+  position: relative;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.canvas-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.canvas-wrapper canvas {
+  display: block;
+}
+
+.progress-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #ff69b4, #ffcc44);
+  transform-origin: left;
+  z-index: 100;
+}
+
+.progress-dots {
+  position: fixed;
+  bottom: 12px;
+  left: 0;
+  width: 100%;
+  height: 20px;
+  z-index: 99;
+  pointer-events: none;
+}
+
+.dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff69b4;
+  transform: translateX(-50%);
+  transition: opacity 0.3s;
+}
+
+.dot.active {
+  box-shadow: 0 0 8px #ff69b4;
+}
+
+.dot-label {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  white-space: nowrap;
+  color: #ffaacc;
+}
+
+.scene-title {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #ffaacc;
+  z-index: 50;
+  font-family: 'Arial', sans-serif;
+}
+
+.heart-counter {
+  position: fixed;
+  bottom: 30px;
+  right: 24px;
+  font-size: 20px;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.debug-progress {
+  position: fixed;
+  top: 60px;
+  right: 24px;
+  font-size: 14px;
+  color: #ff69b4;
+  z-index: 100;
+  font-family: monospace;
+  opacity: 0.8;
+}
+
+.scroll-hint {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #ffaacc;
+  z-index: 50;
+  font-family: 'Arial', sans-serif;
+  text-transform: uppercase;
+}

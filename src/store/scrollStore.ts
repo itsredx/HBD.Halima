@@ -1,0 +1,18 @@
+import { create } from 'zustand'
+
+interface ScrollState {
+  progress: number
+  setProgress: (p: number) => void
+  isFinaleViewActive: boolean
+  setIsFinaleViewActive: (active: boolean) => void
+}
+
+export const useScrollStore = create<ScrollState>((set) => ({
+  progress: 0,
+  setProgress: (progress) => set((state) => {
+    if (Math.abs(state.progress - progress) < 0.001) return state
+    return { progress }
+  }),
+  isFinaleViewActive: false,
+  setIsFinaleViewActive: (isFinaleViewActive) => set({ isFinaleViewActive }),
+}))

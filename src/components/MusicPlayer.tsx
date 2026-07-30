@@ -1,0 +1,226 @@
+import { useState, useRef, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+
+// ── Romantic Playlist Data ──────────────────────────────────────────────
+interface Track {
+  id: string
+  title: string
+  artist: string
+  src: string
+}
+
+const PLAYLIST: Track[] = [
+  { id: '1', title: 'Dandelions', artist: 'Ruth B.', src: '/song_1.m4a' },
+  { id: '2', title: 'Perfect Duet', artist: 'Ed Sheeran & Beyoncé', src: '/song_2.mp3' },
+  { id: '3', title: 'At My Worst', artist: 'Pink Sweat$ ft. Kehlani', src: '/song_3.mp3' },
+  { id: '4', title: 'Helplessly', artist: 'Tatiana Manaois', src: '/song_4.m4a' },
+  { id: '5', title: 'Surrender', artist: 'Natalie Taylor', src: '/song_5.m4a' },
+]
+
+// ── Floating Romantic Playlist Music Player Component ────────────────────
+export default function MusicPlayer() {
+  const [trackIndex, setTrackIndex] = useState(0)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [isMuted, setIsMuted] = useState(false)
+  const audioRef = useRef<HTMLAudioElement>(null)
+
+  const currentTrack = PLAYLIST[trackIndex]
+
+  // Auto-play next track when current track changes
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.load()
+      if (isPlaying) {
+        audioRef.current.play().catch(() => { /* Autoplay fallback */ })
+      }
+    }
+  }, [trackIndex])
+
+  // Autoplay on first user interaction if blocked by browser policy
+  useEffect(() => {
+    const handleFirstInteraction = () => {
+      if (audioRef.current && !isPlaying) {
+        audioRef.current
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch(() => { /* Autoplay fallback */ })
+      }
+      window.removeEventListener('scroll', handleFirstInteraction)
+      window.removeEventListener('click', handleFirstInteraction)
+    }
+
+    window.addEventListener('scroll', handleFirstInteraction, { once: true })
+    window.addEventListener('click', handleFirstInteraction, { once: true })
+
+    return () => {
+      window.removeEventListener('scroll', handleFirstInteraction)
+      window.removeEventListener('click', handleFirstInteraction)
+    }
+  }, [isPlaying])
+
+  const togglePlay = () => {
+    if (!audioRef.current) return
+    if (isPlaying) {
+      audioRef.current.pause()
+      setIsPlaying(false)
+    } else {
+      audioRef.current.play().then(() => setIsPlaying(true))
+    }
+  }
+
+  const toggleMute = () => {
+    if (!audioRef.current) return
+    audioRef.current.muted = !isMuted
+    setIsMuted(!isMuted)
+  }
+
+  const nextTrack = () => {
+    setTrackIndex((prev) => (prev + 1) % PLAYLIST.length)
+    setIsPlaying(true)
+  }
+
+  const prevTrack = () => {
+    setTrackIndex((prev) => (prev - 1 + PLAYLIST.length) % PLAYLIST.length)
+    setIsPlaying(true)
+  }
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        top: '24px',
+        left: '24px',
+        zIndex: 100,
+        pointerEvents: 'auto',
+      }}
+    >
+      <audio
+        ref={audioRef}
+        src={currentTrack.src}
+        onEnded={nextTrack}
+      />
+
+      <motion.div
+        whileHover={{ scale: 1.03 }}
+        style={{
+          background: 'rgba(255, 255, 255, 0.92)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          border: '1.5px solid rgba(255, 182, 193, 0.85)',
+          borderRadius: '30px',
+          padding: '8px 18px',
+          boxShadow: '0 8px 24px rgba(212, 86, 122, 0.22), 0 0 16px rgba(255, 105, 180, 0.2)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+        }}
+      >
+        {/* Animated Vinyl / Music Icon */}
+        <motion.div
+          animate={isPlaying ? { rotate: 360 } : { rotate: 0 }}
+          transition={isPlaying ? { duration: 4, repeat: Infinity, ease: 'linear' } : {}}
+          onClick={togglePlay}
+          style={{
+            fontSize: '1.35rem',
+            lineHeight: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+          title={isPlaying ? 'Pause' : 'Play'}
+        >
+          {isPlaying ? '🎵' : '🎼'}
+        </motion.div>
+
+        {/* Current Track & Artist Display */}
+        <div
+          onClick={togglePlay}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            cursor: 'pointer',
+            minWidth: '150px',
+            maxWidth: '200px',
+          }}
+        >
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={currentTrack.id}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              style={{
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                color: '#d4567a',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {currentTrack.artist} – {currentTrack.title}
+            </motion.span>
+          </AnimatePresence>
+          <span style={{ fontSize: '0.65rem', color: '#885566', textTransform: 'uppercase', letterSpacing: '1px' }}>
+            Track {trackIndex + 1} of {PLAYLIST.length} • {isPlaying ? 'Playing ♪' : 'Paused'}
+          </span>
+        </div>
+
+        {/* Previous Track Button */}
+        <button
+          onClick={prevTrack}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            fontSize: '1.1rem',
+            cursor: 'pointer',
+            padding: '2px',
+            lineHeight: 1,
+            opacity: 0.85,
+            transition: 'transform 0.15s',
+          }}
+          title="Previous Song"
+        >
+          ⏮️
+        </button>
+
+        {/* Next Track Button */}
+        <button
+          onClick={nextTrack}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            fontSize: '1.1rem',
+            cursor: 'pointer',
+            padding: '2px',
+            lineHeight: 1,
+            opacity: 0.85,
+            transition: 'transform 0.15s',
+          }}
+          title="Next Song"
+        >
+          ⏭️
+        </button>
+
+        {/* Mute Toggle Button */}
+        <button
+          onClick={toggleMute}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            fontSize: '1rem',
+            cursor: 'pointer',
+            padding: '2px',
+            lineHeight: 1,
+            opacity: 0.8,
+          }}
+          title={isMuted ? 'Unmute' : 'Mute'}
+        >
+          {isMuted ? '🔇' : '🔊'}
+        </button>
+      </motion.div>
+    </div>
+  )
+}
