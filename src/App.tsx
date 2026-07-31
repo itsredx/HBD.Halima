@@ -18,8 +18,8 @@ const SCENE_LABELS: { progress: number; label: string }[] = [
   { progress: 0.20, label: '❤️' },
   { progress: 0.34, label: '💓' },
   { progress: 0.47, label: '🌸' },
-  { progress: 0.62, label: '🎂' },
-  { progress: 0.78, label: '💌' },
+  { progress: 0.60, label: '🎂' },
+  { progress: 0.74, label: '💌' },
   { progress: 0.90, label: '📸' },
   { progress: 0.97, label: '🎆' },
 ]
@@ -48,9 +48,9 @@ function SceneTitle() {
     [0.00, 0.12, 'The Beginning'],
     [0.12, 0.28, 'Heart Assembly'],
     [0.28, 0.40, 'Heartbeat'],
-    [0.40, 0.55, 'Garden of Wonders'],
-    [0.55, 0.70, 'Birthday Cake'],
-    [0.70, 0.88, 'A Letter From The Heart'],
+    [0.40, 0.54, 'Garden of Wonders'],
+    [0.54, 0.66, 'Birthday Cake'],
+    [0.66, 0.88, 'A Letter From The Heart'],
     [0.88, 0.96, 'Memories of Us'],
     [0.96, 1.00, 'Grand Celebration & Finale'],
   ]

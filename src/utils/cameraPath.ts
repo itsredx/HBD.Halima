@@ -18,7 +18,7 @@ const keyframes: CameraKeyframe[] = [
 ]
 
 const sceneBoundaries = [
-  0, 0.12, 0.28, 0.40, 0.55, 0.68, 0.80, 0.90, 1,
+  0, 0.12, 0.28, 0.40, 0.54, 0.66, 0.80, 0.90, 1,
 ]
 
 export function getCameraPosition(progress: number): CameraKeyframe {

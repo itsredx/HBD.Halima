@@ -11,18 +11,19 @@ function MessageScene() {
 
   useFrame(() => {
     const progress = useScrollStore.getState().progress
-    const visible = progress >= 0.65 && progress <= 0.88
+    // Envelope is visible strictly after Cake vanishes (0.66 to 0.88)
+    const visible = progress >= 0.66 && progress <= 0.88
     if (!groupRef.current) return
 
     groupRef.current.visible = visible
     if (!visible) return
 
-    // Calculate local scene progress for envelope unfolding (0.68 to 0.85)
-    const localProg = sceneProgress(progress, 0.68, 0.85)
+    // Longer local scene progress for envelope unfolding (0.66 to 0.86)
+    const localProg = sceneProgress(progress, 0.66, 0.86)
 
     // Entrance scale & positioning
-    if (localProg < 0.2) {
-      const entryProgress = localProg / 0.2
+    if (localProg < 0.15) {
+      const entryProgress = localProg / 0.15
       groupRef.current.scale.setScalar(smoothstep(entryProgress))
     } else {
       groupRef.current.scale.setScalar(1)
@@ -31,9 +32,10 @@ function MessageScene() {
 
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
-      <Envelope3D progress={sceneProgress(useScrollStore.getState().progress, 0.68, 0.85)} />
+      <Envelope3D progress={sceneProgress(useScrollStore.getState().progress, 0.66, 0.86)} />
     </group>
   )
 }
 
 export default memo(MessageScene)
+

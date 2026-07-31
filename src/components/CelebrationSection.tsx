@@ -123,29 +123,90 @@ function Celebration3DCakeContainer() {
   )
 }
 
+// ── Ripple Animation Component ──────────────────────────────────────────
+function RippleRings() {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: '-60px',
+        pointerEvents: 'none',
+        zIndex: 0,
+        overflow: 'hidden',
+        borderRadius: '40px',
+      }}
+    >
+      {[0, 1.0, 2.0, 3.0].map((delay, idx) => (
+        <motion.div
+          key={idx}
+          initial={{ scale: 0.5, opacity: 0.8 }}
+          animate={{ scale: 2.2, opacity: 0 }}
+          transition={{
+            duration: 4,
+            repeat: Infinity,
+            delay,
+            ease: 'easeOut',
+          }}
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            width: '280px',
+            height: '280px',
+            marginTop: '-140px',
+            marginLeft: '-140px',
+            borderRadius: '50%',
+            border: '2px solid rgba(255, 105, 180, 0.6)',
+            boxShadow: '0 0 25px rgba(255, 182, 193, 0.4), inset 0 0 25px rgba(255, 105, 180, 0.3)',
+            background:
+              'radial-gradient(circle, rgba(255, 105, 180, 0.12) 0%, rgba(212, 86, 122, 0.04) 60%, transparent 100%)',
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
 // ── Fullscreen Post-Raindrop Celebration Section Component ────────────────
+interface RipplePoint {
+  id: number
+  x: number
+  y: number
+}
+
 export default function CelebrationSection() {
   const progress = useScrollStore((s) => s.progress)
   const setIsFinaleViewActive = useScrollStore((s) => s.setIsFinaleViewActive)
   const isFinaleViewActive = useScrollStore((s) => s.isFinaleViewActive)
-  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
+  const [ripples, setRipples] = useState<RipplePoint[]>([])
 
   // Activates after Raindrop Gallery finishes (~0.96 progress)
-  const isVisible = progress >= 0.96 && step !== 3 && !isFinaleViewActive
+  const isVisible = progress >= 0.96 && step !== 5 && !isFinaleViewActive
 
-  // Reset step if user scrolls back into earlier scenes
+  // Reset step if user scrolls back into earlier scenes or returns from finale
   useEffect(() => {
     if (progress < 0.94) {
       setStep(1)
       setIsFinaleViewActive(false)
+    } else if (!isFinaleViewActive && step === 5) {
+      setStep(4)
     }
-  }, [progress, setIsFinaleViewActive])
+  }, [progress, isFinaleViewActive, step, setIsFinaleViewActive])
 
   if (!isVisible) return null
 
   const handleFinaleClick = () => {
     setIsFinaleViewActive(true)
-    setStep(3)
+    setStep(5)
+  }
+
+  const handleContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const newRipple = { id: Date.now(), x, y }
+    setRipples((prev) => [...prev.slice(-10), newRipple])
   }
 
   return (
@@ -184,27 +245,44 @@ export default function CelebrationSection() {
               textShadow: '0 0 16px rgba(255, 105, 180, 0.6)',
             }}
           >
-            {step === 1 ? 'Birthday Celebration ✨' : 'Endless Joy & Love ❤️'}
+            {step === 1
+              ? 'Birthday Celebration ✨'
+              : step === 2
+              ? 'Endless Joy & Love ❤️'
+              : step === 3
+              ? 'A Special Reminder ✨'
+              : 'Unwrapping The Cake 🎂'}
           </h2>
           <p style={{ fontSize: '0.85rem', color: '#ff99bb', textTransform: 'uppercase', letterSpacing: '3px', margin: '4px 0 0 0' }}>
-            {step === 1 ? 'Forever & Always' : 'Looking Ahead'}
+            {step === 1
+              ? 'Forever & Always'
+              : step === 2
+              ? 'Looking Ahead'
+              : step === 3
+              ? 'From My Heart'
+              : 'Sweet Surprise'}
           </p>
         </div>
 
-        {/* Content Section Split */}
-        <div
-          style={{
-            width: 'min(94vw, 1000px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-around',
-            flexWrap: 'wrap',
-            gap: '32px',
-            margin: '20px 0',
-          }}
-        >
-          {step === 1 ? (
-            <>
+        {/* Content Section Split with Slide Animations */}
+        <AnimatePresence mode="wait">
+          {step === 1 && (
+            <motion.div
+              key="step-1"
+              initial={{ opacity: 0, x: -60 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -60 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                width: 'min(94vw, 1000px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-around',
+                flexWrap: 'wrap',
+                gap: '32px',
+                margin: '20px 0',
+              }}
+            >
               {/* Left Side: Video 1 Auto-Play */}
               <motion.div
                 initial={{ opacity: 0, x: -40 }}
@@ -238,9 +316,26 @@ export default function CelebrationSection() {
               >
                 <Celebration3DCakeContainer />
               </motion.div>
-            </>
-          ) : (
-            <>
+            </motion.div>
+          )}
+
+          {step === 2 && (
+            <motion.div
+              key="step-2"
+              initial={{ opacity: 0, x: 80 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -80 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                width: 'min(94vw, 1000px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-around',
+                flexWrap: 'wrap',
+                gap: '32px',
+                margin: '20px 0',
+              }}
+            >
               {/* Step 2 Left Side: Romantic Celebration Wishes Card */}
               <motion.div
                 initial={{ opacity: 0, x: -40 }}
@@ -289,13 +384,266 @@ export default function CelebrationSection() {
                   }}
                 />
               </motion.div>
-            </>
+            </motion.div>
           )}
-        </div>
+
+          {step === 3 && (
+            <motion.div
+              key="step-3"
+              initial={{ opacity: 0, x: 120 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -120 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              onClick={handleContainerClick}
+              style={{
+                position: 'relative',
+                width: 'min(94vw, 1000px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-around',
+                flexWrap: 'wrap',
+                gap: '36px',
+                margin: '20px 0',
+                cursor: 'pointer',
+              }}
+            >
+              {/* Interactive Click Ripples */}
+              {ripples.map((r) => (
+                <motion.span
+                  key={r.id}
+                  initial={{ scale: 0, opacity: 0.9 }}
+                  animate={{ scale: 4.5, opacity: 0 }}
+                  transition={{ duration: 1.4, ease: 'easeOut' }}
+                  style={{
+                    position: 'absolute',
+                    top: r.y - 45,
+                    left: r.x - 45,
+                    width: '90px',
+                    height: '90px',
+                    borderRadius: '50%',
+                    border: '2px solid rgba(255, 215, 0, 0.85)',
+                    background: 'radial-gradient(circle, rgba(255, 182, 193, 0.5) 0%, transparent 80%)',
+                    boxShadow: '0 0 20px rgba(255, 105, 180, 0.7)',
+                    pointerEvents: 'none',
+                    zIndex: 40,
+                  }}
+                />
+              ))}
+
+              {/* Step 3 Left Side: Birthday Wish Image Card with Ripple Rings */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, x: -40 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                style={{
+                  position: 'relative',
+                  flex: '1 1 340px',
+                  maxWidth: '440px',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                {/* Concentric Ripple Rings behind Image */}
+                <RippleRings />
+
+                {/* Framed Image Card */}
+                <div
+                  style={{
+                    position: 'relative',
+                    zIndex: 10,
+                    background: '#ffffff',
+                    borderRadius: '24px',
+                    padding: '16px 16px 20px 16px',
+                    boxShadow: '0 20px 60px rgba(0, 0, 0, 0.5), 0 0 35px rgba(255, 105, 180, 0.4)',
+                    border: '2.5px solid rgba(255, 182, 193, 0.8)',
+                    width: '100%',
+                    maxWidth: '380px',
+                    textAlign: 'center',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '100%',
+                      maxHeight: '380px',
+                      borderRadius: '16px',
+                      overflow: 'hidden',
+                      boxShadow: 'inset 0 0 10px rgba(0,0,0,0.1)',
+                    }}
+                  >
+                    <img
+                      src="/birthday_wish.webp"
+                      alt="Birthday Wish"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        maxHeight: '380px',
+                        objectFit: 'cover',
+                        display: 'block',
+                      }}
+                    />
+                  </div>
+                  <p
+                    style={{
+                      margin: '12px 0 0 0',
+                      fontFamily: "'Dancing Script', cursive",
+                      fontSize: '1.25rem',
+                      color: '#d4567a',
+                      fontWeight: 700,
+                    }}
+                  >
+                    Endless Love & Memories 💖
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Step 3 Right Side: Heartfelt Love Message Card */}
+              <motion.div
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                style={{
+                  flex: '1 1 340px',
+                  maxWidth: '460px',
+                  background: 'rgba(255, 255, 255, 0.95)',
+                  borderRadius: '28px',
+                  padding: '36px 30px',
+                  border: '2px solid rgba(255, 182, 193, 0.8)',
+                  boxShadow: '0 20px 60px rgba(212, 86, 122, 0.35), 0 0 30px rgba(255, 192, 203, 0.25)',
+                  textAlign: 'center',
+                  position: 'relative',
+                  zIndex: 10,
+                }}
+              >
+                <div style={{ fontSize: '42px', marginBottom: '12px' }}>💖</div>
+                <h3
+                  style={{
+                    fontFamily: "'Great Vibes', cursive",
+                    color: '#d4567a',
+                    fontSize: '2.5rem',
+                    margin: '0 0 16px 0',
+                    textShadow: '0 2px 8px rgba(212, 86, 122, 0.2)',
+                  }}
+                >
+                  Forever & Always
+                </h3>
+                <p
+                  style={{
+                    fontFamily: "'Dancing Script', cursive",
+                    fontSize: '1.45rem',
+                    color: '#331122',
+                    lineHeight: '1.7',
+                    margin: 0,
+                    fontWeight: 600,
+                  }}
+                >
+                  "I just want to remind you that I love you through the brightest days and the darkest nights."
+                </p>
+                <div style={{ marginTop: '18px', fontSize: '20px', letterSpacing: '4px' }}>
+                  ✨ 🌙 ☀️ ✨
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {step === 4 && (
+            <motion.div
+              key="step-4"
+              initial={{ opacity: 0, x: 120 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 120 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                width: 'min(94vw, 1000px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-around',
+                flexWrap: 'wrap',
+                gap: '32px',
+                margin: '20px 0',
+              }}
+            >
+              {/* Step 4 Left Side: Cake Video Unboxing */}
+              <motion.div
+                initial={{ opacity: 0, x: -40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6 }}
+                style={{ flex: '1 1 340px', maxWidth: '440px' }}
+              >
+                <video
+                  src="/cake_vid.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  style={{
+                    width: '100%',
+                    maxHeight: '480px',
+                    borderRadius: '24px',
+                    objectFit: 'cover',
+                    border: '3px solid rgba(255, 182, 193, 0.7)',
+                    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 105, 180, 0.3)',
+                  }}
+                />
+              </motion.div>
+
+              {/* Step 4 Right Side: Romantic Cake Card */}
+              <motion.div
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                style={{
+                  flex: '1 1 340px',
+                  maxWidth: '460px',
+                  background: 'rgba(255, 255, 255, 0.95)',
+                  borderRadius: '28px',
+                  padding: '36px 30px',
+                  border: '2px solid rgba(255, 182, 193, 0.8)',
+                  boxShadow: '0 20px 60px rgba(212, 86, 122, 0.35), 0 0 30px rgba(255, 192, 203, 0.25)',
+                  textAlign: 'center',
+                }}
+              >
+                <div style={{ fontSize: '42px', marginBottom: '12px' }}>🎂</div>
+                <h3
+                  style={{
+                    fontFamily: "'Great Vibes', cursive",
+                    color: '#d4567a',
+                    fontSize: '2.5rem',
+                    margin: '0 0 14px 0',
+                    textShadow: '0 2px 8px rgba(212, 86, 122, 0.2)',
+                  }}
+                >
+                  Happy birthday
+                </h3>
+                <p
+                  style={{
+                    fontFamily: "'Dancing Script', cursive",
+                    fontSize: '1.2rem',
+                    color: '#442233',
+                    lineHeight: '1.65',
+                    margin: 0,
+                    fontWeight: 600,
+                  }}
+                >
+                  Happy birthday to the most beautiful girl in the world🥳
+You make every day feel like a celebration, but today is extra special because it’s your birthday🎂 
+May this day be as sunny as your smile and as beautiful as you are😍
+Happy Birthday to my dearest friend and lover❤️‍🩹❤️‍🩹❤️‍🩹
+Wishing you a day filled with happiness and a year filled with joy🤩 
+Wishing you a very happy birthday!🎉 
+May all your dreams come true😇
+I am happy that you choose to share your special day with me🥰
+Words are not enough to express my feelings for you❤️❤️❤️
+God bless your new age 💯
+                </p>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Bottom Interactive Navigation Controls */}
         <div style={{ zIndex: 70, display: 'flex', gap: '16px', alignItems: 'center' }}>
-          {step === 1 ? (
+          {step === 1 && (
             <button
               onClick={() => setStep(2)}
               style={{
@@ -313,7 +661,9 @@ export default function CelebrationSection() {
             >
               Next ✨
             </button>
-          ) : (
+          )}
+
+          {step === 2 && (
             <>
               {/* Step 2 Back Button */}
               <button
@@ -334,7 +684,91 @@ export default function CelebrationSection() {
                 ← Back
               </button>
 
-              {/* Step 2 Final Next Button: Takes us to 3D Fireworks Finale View */}
+              {/* Step 2 Next Button: Takes to Step 3 */}
+              <button
+                onClick={() => setStep(3)}
+                style={{
+                  background: 'linear-gradient(135deg, #d4567a, #ff69b4)',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '30px',
+                  padding: '14px 36px',
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  boxShadow: '0 10px 30px rgba(212, 86, 122, 0.5), 0 0 20px rgba(255, 105, 180, 0.4)',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s',
+                }}
+              >
+                Next ✨
+              </button>
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              {/* Step 3 Back Button: Takes to Step 2 */}
+              <button
+                onClick={() => setStep(2)}
+                style={{
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  color: '#d4567a',
+                  border: '1.5px solid rgba(255, 182, 193, 0.8)',
+                  borderRadius: '30px',
+                  padding: '14px 28px',
+                  fontSize: '1.05rem',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s',
+                }}
+              >
+                ← Back
+              </button>
+
+              {/* Step 3 Next Button: Takes to Step 4 */}
+              <button
+                onClick={() => setStep(4)}
+                style={{
+                  background: 'linear-gradient(135deg, #d4567a, #ff69b4)',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '30px',
+                  padding: '14px 36px',
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  boxShadow: '0 10px 30px rgba(212, 86, 122, 0.5), 0 0 20px rgba(255, 105, 180, 0.4)',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s',
+                }}
+              >
+                Next ✨
+              </button>
+            </>
+          )}
+
+          {step === 4 && (
+            <>
+              {/* Step 4 Back Button: Takes to Step 3 */}
+              <button
+                onClick={() => setStep(3)}
+                style={{
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  color: '#d4567a',
+                  border: '1.5px solid rgba(255, 182, 193, 0.8)',
+                  borderRadius: '30px',
+                  padding: '14px 28px',
+                  fontSize: '1.05rem',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s',
+                }}
+              >
+                ← Back
+              </button>
+
+              {/* Step 4 Final Next Button: Takes to 3D Fireworks Finale View */}
               <button
                 onClick={handleFinaleClick}
                 style={{
@@ -358,4 +792,6 @@ export default function CelebrationSection() {
     </AnimatePresence>
   )
 }
+
+
 
