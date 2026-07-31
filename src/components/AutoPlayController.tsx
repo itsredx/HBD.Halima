@@ -40,9 +40,9 @@ export default function AutoPlayController({ lenis }: AutoPlayControllerProps) {
       let speedFactor = 4.0
 
       if (currentProg < 0.12) {
-        speedFactor = 4.5 // Scene 1: The Beginning (Intro)
+        speedFactor = 6 // Scene 1: The Beginning (Intro)
       } else if (currentProg < 0.28) {
-        speedFactor = 4.0 // Scene 2: Heart Assembly
+        speedFactor = 4.7 // Scene 2: Heart Assembly
       } else if (currentProg < 0.40) {
         speedFactor = 3.5 // Scene 3: Heartbeat
       } else if (currentProg < 0.54) {
