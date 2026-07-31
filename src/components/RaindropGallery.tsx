@@ -81,11 +81,9 @@ function RaindropPhotoCard({
   index: number
   progress: number
 }) {
-  // Spaced-out drop intervals after post-slide pause
-  // Panel sits stationary fullscreen from 0.905 to 0.920
-  // Photos drop sequentially from 0.920 to 0.945
-  const startP = 0.920 + index * 0.0035
-  const stickP = startP + 0.0035
+  // Photos drop sequentially starting immediately at 0.895 (no empty delay gap)
+  const startP = 0.895 + index * 0.007
+  const stickP = startP + 0.006
 
   const isDropped = progress >= startP
   const isStuck = progress >= stickP
@@ -100,7 +98,7 @@ function RaindropPhotoCard({
   // Smooth easeOutCubic curve for graceful raindrop falling
   const easedRatio = 1 - Math.pow(1 - rawDropRatio, 3)
 
-  // Calculate vertical translation from offscreen top (-900px) down to stick point (0px)
+  // Calculate vertical translation from offscreen top (-950px) down to stick point (0px)
   const translateY = isStuck ? 0 : (1 - easedRatio) * -950
 
   // Polaroid Card style positioning
@@ -109,11 +107,12 @@ function RaindropPhotoCard({
     top: `${item.top}px`,
     left: item.left ? (item.left === '50%' ? '50%' : item.left) : undefined,
     right: item.right,
-    transform: item.left === '50%'
-      ? `translate3d(-50%, ${translateY}px, 0) rotate(${item.rotation}deg)`
-      : `translate3d(0, ${translateY}px, 0) rotate(${item.rotation}deg)`,
+    transform:
+      item.left === '50%'
+        ? `translate3d(-50%, ${translateY}px, 0) rotate(${item.rotation}deg)`
+        : `translate3d(0, ${translateY}px, 0) rotate(${item.rotation}deg)`,
     opacity: isDropped ? Math.min(1, easedRatio * 2.2) : 0,
-    transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+    transition: 'opacity 0.3s ease-out',
     width: 'min(88vw, 360px)',
     willChange: 'transform, opacity',
   }
@@ -174,20 +173,19 @@ function RaindropPhotoCard({
 export default function RaindropGallery() {
   const progress = useScrollStore((s) => s.progress)
 
-  // Delay panel slide-in until after letter finishes completely (starts at 0.88)
-  // Active up to 0.96 where CelebrationSection takes over
+  // Panel active from 0.88 up to 0.965 where CelebrationSection takes over
   const isVisible = progress >= 0.88 && progress <= 0.965
 
-  // Panel slide animation from left (-100% to 0%) between 0.88 and 0.905
-  const panelSlideRatio = Math.max(0, Math.min(1, (progress - 0.88) / 0.025))
+  // Panel slide animation from left (-100% to 0%) between 0.88 and 0.895
+  const panelSlideRatio = Math.max(0, Math.min(1, (progress - 0.88) / 0.015))
   const panelTranslateX = (1 - panelSlideRatio) * -100
 
-  // Dynamic scroll translation of gallery wall across drop section (0.92 to 0.96)
+  // Dynamic scroll translation of gallery wall starting immediately at 0.895
   const windowHeight = typeof window !== 'undefined' ? window.innerHeight : 800
   const maxScrollDistance = Math.max(0, 2850 - windowHeight + 240)
-  
-  const galleryScrollRatio = Math.max(0, Math.min(1, (progress - 0.92) / 0.04))
-  const galleryTranslateY = - (galleryScrollRatio * maxScrollDistance)
+
+  const galleryScrollRatio = Math.max(0, Math.min(1, (progress - 0.895) / 0.065))
+  const galleryTranslateY = -(galleryScrollRatio * maxScrollDistance)
 
   if (!isVisible) return null
 

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import Lenis from 'lenis'
 import { motion } from 'framer-motion'
@@ -11,6 +11,7 @@ import LetterOverlay from './components/LetterOverlay'
 import RaindropGallery from './components/RaindropGallery'
 import CelebrationSection from './components/CelebrationSection'
 import MusicPlayer from './components/MusicPlayer'
+import AutoPlayController from './components/AutoPlayController'
 import { sceneProgress, smoothstep } from './utils/transitions'
 
 const SCENE_LABELS: { progress: number; label: string }[] = [
@@ -123,11 +124,11 @@ function ScrollHint() {
   )
 }
 
-
 export default function App() {
   const setProgress = useScrollStore((s) => s.setProgress)
   const isFinaleViewActive = useScrollStore((s) => s.isFinaleViewActive)
   const setIsFinaleViewActive = useScrollStore((s) => s.setIsFinaleViewActive)
+  const [lenisInstance, setLenisInstance] = useState<any>(null)
 
   useEffect(() => {
     const totalHeight = window.innerHeight * 24
@@ -139,6 +140,8 @@ export default function App() {
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     })
+
+    setLenisInstance(lenis)
 
     lenis.on('scroll', (e: any) => {
       const progress = e.progress ?? (e.limit > 0 ? e.scroll / e.limit : 0)
@@ -294,6 +297,7 @@ export default function App() {
       <LetterOverlay />
       <RaindropGallery />
       <CelebrationSection />
+      <AutoPlayController lenis={lenisInstance} />
     </div>
   )
 }

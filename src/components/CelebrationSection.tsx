@@ -178,6 +178,7 @@ export default function CelebrationSection() {
   const progress = useScrollStore((s) => s.progress)
   const setIsFinaleViewActive = useScrollStore((s) => s.setIsFinaleViewActive)
   const isFinaleViewActive = useScrollStore((s) => s.isFinaleViewActive)
+  const isAutoPlaying = useScrollStore((s) => s.isAutoPlaying)
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
   const [ripples, setRipples] = useState<RipplePoint[]>([])
 
@@ -194,12 +195,31 @@ export default function CelebrationSection() {
     }
   }, [progress, isFinaleViewActive, step, setIsFinaleViewActive])
 
-  if (!isVisible) return null
-
   const handleFinaleClick = () => {
     setIsFinaleViewActive(true)
     setStep(5)
   }
+
+  // Handle video completion during Auto-Play mode
+  const handleVideoEnded = (currentStep: number) => {
+    if (!isAutoPlaying) return
+    if (currentStep === 1) setStep(2)
+    else if (currentStep === 2) setStep(3)
+    else if (currentStep === 4) handleFinaleClick()
+  }
+
+  // Auto-advance step 3 (non-video text & image card) after reading time
+  useEffect(() => {
+    if (!isAutoPlaying || !isVisible || step !== 3) return
+
+    const timer = setTimeout(() => {
+      setStep(4)
+    }, 8000)
+
+    return () => clearTimeout(timer)
+  }, [isAutoPlaying, isVisible, step])
+
+  if (!isVisible) return null
 
   const handleContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -293,9 +313,10 @@ export default function CelebrationSection() {
                 <video
                   src="/vids_1.MP4"
                   autoPlay
-                  loop
+                  loop={!isAutoPlaying}
                   muted
                   playsInline
+                  onEnded={() => handleVideoEnded(1)}
                   style={{
                     width: '100%',
                     maxHeight: '480px',
@@ -371,9 +392,10 @@ export default function CelebrationSection() {
                 <video
                   src="/vids_2.MP4"
                   autoPlay
-                  loop
+                  loop={!isAutoPlaying}
                   muted
                   playsInline
+                  onEnded={() => handleVideoEnded(2)}
                   style={{
                     width: '100%',
                     maxHeight: '480px',
@@ -573,9 +595,10 @@ export default function CelebrationSection() {
                 <video
                   src="/cake_vid.mp4"
                   autoPlay
-                  loop
+                  loop={!isAutoPlaying}
                   muted
                   playsInline
+                  onEnded={() => handleVideoEnded(4)}
                   style={{
                     width: '100%',
                     maxHeight: '480px',

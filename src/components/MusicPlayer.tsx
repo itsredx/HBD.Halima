@@ -57,7 +57,9 @@ export default function MusicPlayer() {
   // ── Sync audio when track changes ────────────────────────────────────
   useEffect(() => {
     if (!audioRef.current) return
+    audioRef.current.playbackRate = 1.0
     audioRef.current.load()
+    audioRef.current.playbackRate = 1.0
     if (isPlaying) {
       audioRef.current.play().catch(() => { /* Autoplay fallback */ })
     }
