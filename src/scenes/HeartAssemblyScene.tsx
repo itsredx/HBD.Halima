@@ -5,13 +5,14 @@ import { useScrollStore } from '../store/scrollStore'
 import Heart from '../components/Heart'
 import Particles from '../components/Particles'
 
+// ── Heart Assembly Scene ────────────────────────────────────────────────
 function HeartAssemblyScene() {
   const groupRef = useRef<THREE.Group>(null)
 
   useFrame(() => {
     const progress = useScrollStore.getState().progress
     if (!groupRef.current) return
-    groupRef.current.visible = progress >= 0.07 && progress <= 0.33
+    groupRef.current.visible = progress >= 0.08 && progress <= 0.28
   })
 
   return (
@@ -23,3 +24,4 @@ function HeartAssemblyScene() {
 }
 
 export default memo(HeartAssemblyScene)
+
