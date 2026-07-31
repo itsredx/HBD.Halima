@@ -10,7 +10,6 @@ interface AutoPlayControllerProps {
 export default function AutoPlayController({ lenis }: AutoPlayControllerProps) {
   const isAutoPlaying = useScrollStore((s) => s.isAutoPlaying)
   const setIsAutoPlaying = useScrollStore((s) => s.setIsAutoPlaying)
-  const progress = useScrollStore((s) => s.progress)
   const isFinaleViewActive = useScrollStore((s) => s.isFinaleViewActive)
 
   // Smooth scroll auto-advance loop
