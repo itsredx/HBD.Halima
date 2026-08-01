@@ -15,7 +15,7 @@ interface PhotoItem {
 const MEMORY_PHOTOS: PhotoItem[] = [
   {
     id: '7509',
-    src: '/IMG_7509.JPG',
+    src: '/IMG_7509.webp',
     remark: 'Every smile with you is a precious gift ✨',
     left: '6%',
     top: 480,
@@ -23,7 +23,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7511',
-    src: '/IMG_7511.JPG',
+    src: '/IMG_7511.webp',
     remark: 'Forever thankful for your laugh ❤️',
     right: '6%',
     top: 680,
@@ -31,7 +31,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7560',
-    src: '/IMG_7560.JPG',
+    src: '/IMG_7560.webp',
     remark: "A favorite memory I'll always treasure 🌸",
     left: '10%',
     top: 1050,
@@ -39,7 +39,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7568',
-    src: '/IMG_7568.JPG',
+    src: '/IMG_7568.webp',
     remark: 'Your kindness lights up my entire world 💫',
     right: '8%',
     top: 1220,
@@ -47,7 +47,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7571',
-    src: '/IMG_7571.JPG',
+    src: '/IMG_7571.webp',
     remark: 'The calm in my chaos, my steady home 💖',
     left: '7%',
     top: 1650,
@@ -55,7 +55,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7574',
-    src: '/IMG_7574.JPG',
+    src: '/IMG_7574.webp',
     remark: 'Moments that make life truly beautiful 🌹',
     right: '10%',
     top: 1850,
@@ -63,7 +63,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7577',
-    src: '/IMG_7577.JPG',
+    src: '/IMG_7577.webp',
     remark: 'Happy Birthday, my love. Forever & always 🎆',
     left: '50%',
     top: 2280,

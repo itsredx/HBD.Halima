@@ -113,7 +113,7 @@ function Celebration3DCakeContainer() {
 
         {/* sands.jpg photo */}
         <div style={{ width: '100%', height: '110px', borderRadius: '10px', overflow: 'hidden', border: '1px solid #eee' }}>
-          <img src="/sands.jpg" alt="Sweet Memory" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <img src="/sands.webp" alt="Sweet Memory" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         </div>
         <p style={{ margin: '8px 0 0 0', fontFamily: "'Dancing Script', cursive", fontSize: '1.15rem', color: '#d4567a', fontWeight: 700 }}>
           Sweet & Salty ❤️

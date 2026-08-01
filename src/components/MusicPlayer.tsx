@@ -10,11 +10,11 @@ interface Track {
 }
 
 const PLAYLIST: Track[] = [
-  { id: '1', title: 'Dandelions', artist: 'Ruth B.', src: '/song_1.m4a' },
+  { id: '1', title: 'Dandelions', artist: 'Ruth B.', src: '/song_1.mp3' },
   { id: '2', title: 'Perfect Duet', artist: 'Ed Sheeran & Beyoncé', src: '/song_2.mp3' },
   { id: '3', title: 'At My Worst', artist: 'Pink Sweat$ ft. Kehlani', src: '/song_3.mp3' },
-  { id: '4', title: 'Helplessly', artist: 'Tatiana Manaois', src: '/song_4.m4a' },
-  { id: '5', title: 'Surrender', artist: 'Natalie Taylor', src: '/song_5.m4a' },
+  { id: '4', title: 'Helplessly', artist: 'Tatiana Manaois', src: '/song_4.mp3' },
+  { id: '5', title: 'Surrender', artist: 'Natalie Taylor', src: '/song_5.mp3' },
 ]
 
 // ── Floating Romantic Playlist Music Player Component ────────────────────
