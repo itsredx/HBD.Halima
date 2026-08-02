@@ -23,7 +23,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7511',
-    src: '/IMG_7511.webp',
+    src: '/IMG_7511.JPG',
     remark: 'Forever thankful for your laugh ❤️',
     right: '6%',
     top: 680,
@@ -31,7 +31,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7560',
-    src: '/IMG_7560.webp',
+    src: '/IMG_7560.JPG',
     remark: "A favorite memory I'll always treasure 🌸",
     left: '10%',
     top: 1050,
@@ -47,7 +47,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7571',
-    src: '/IMG_7571.webp',
+    src: '/IMG_7571.JPG',
     remark: 'The calm in my chaos, my steady home 💖',
     left: '7%',
     top: 1650,
@@ -63,7 +63,7 @@ const MEMORY_PHOTOS: PhotoItem[] = [
   },
   {
     id: '7577',
-    src: '/IMG_7577.webp',
+    src: '/IMG_7577.JPG',
     remark: 'Happy Birthday, my love. Forever & always 🎆',
     left: '50%',
     top: 2280,
