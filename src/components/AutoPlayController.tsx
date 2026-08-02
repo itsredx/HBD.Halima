@@ -100,48 +100,6 @@ export default function AutoPlayController({ lenis }: AutoPlayControllerProps) {
     }
   }
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.5 }}
-      style={{
-        position: 'fixed',
-        bottom: '36px',
-        left: '24px',
-        zIndex: 90,
-        pointerEvents: 'auto',
-      }}
-    >
-      <motion.button
-        onClick={toggleAutoPlay}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        style={{
-          background: isAutoPlaying
-            ? 'linear-gradient(135deg, #ff1493, #d4567a)'
-            : 'rgba(255, 255, 255, 0.92)',
-          color: isAutoPlaying ? '#ffffff' : '#d4567a',
-          border: '1.5px solid rgba(255, 182, 193, 0.85)',
-          borderRadius: '30px',
-          padding: '12px 24px',
-          fontSize: '0.92rem',
-          fontWeight: 700,
-          boxShadow: isAutoPlaying
-            ? '0 10px 30px rgba(255, 20, 147, 0.5), 0 0 20px rgba(255, 105, 180, 0.4)'
-            : '0 8px 24px rgba(212, 86, 122, 0.25)',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          transition: 'background 0.3s, color 0.3s, box-shadow 0.3s',
-        }}
-      >
-        <span>{isAutoPlaying ? '⏸️' : '✨'}</span>
-        <span>{isAutoPlaying ? 'Auto-Playing... (Tap to Pause)' : 'Sit Back & Relax (Auto Play) ❤️'}</span>
-      </motion.button>
-    </motion.div>
-  )
+  return null
 }
+

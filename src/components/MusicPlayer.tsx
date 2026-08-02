@@ -26,32 +26,57 @@ export default function MusicPlayer() {
 
   const currentTrack = PLAYLIST[trackIndex]
 
-  // ── Autoplay on mount ──────────────────────────────────────────────────
+  // ── Autoplay on mount & initial interaction ─────────────────────────────
   useEffect(() => {
-    if (!audioRef.current) return
+    const audio = audioRef.current
+    if (!audio) return
 
-    // Attempt immediate autoplay
-    audioRef.current
+    let hasStarted = false
+
+    const handleInteraction = () => {
+      if (hasStarted || !audioRef.current) return
+
+      audioRef.current
+        .play()
+        .then(() => {
+          hasStarted = true
+          setIsPlaying(true)
+          cleanup()
+        })
+        .catch(() => {
+          // Playback blocked or failed
+        })
+    }
+
+    const cleanup = () => {
+      window.removeEventListener('click', handleInteraction, true)
+      window.removeEventListener('pointerdown', handleInteraction, true)
+      window.removeEventListener('touchstart', handleInteraction, true)
+      window.removeEventListener('keydown', handleInteraction, true)
+      window.removeEventListener('wheel', handleInteraction, true)
+      window.removeEventListener('scroll', handleInteraction, true)
+    }
+
+    // 1. Attempt direct autoplay
+    audio
       .play()
-      .then(() => setIsPlaying(true))
-      .catch(() => {
-        // Browser blocked autoplay — play on first user interaction
-        const resume = () => {
-          if (audioRef.current) {
-            audioRef.current
-              .play()
-              .then(() => setIsPlaying(true))
-              .catch(() => { /* still blocked, give up silently */ })
-          }
-          window.removeEventListener('scroll', resume)
-          window.removeEventListener('click', resume)
-          window.removeEventListener('touchstart', resume)
-        }
-
-        window.addEventListener('scroll', resume, { once: true })
-        window.addEventListener('click', resume, { once: true })
-        window.addEventListener('touchstart', resume, { once: true })
+      .then(() => {
+        hasStarted = true
+        setIsPlaying(true)
       })
+      .catch(() => {
+        // 2. Attach listeners for initial scroll, click, touch, wheel, key interaction
+        window.addEventListener('click', handleInteraction, { capture: true, passive: true })
+        window.addEventListener('pointerdown', handleInteraction, { capture: true, passive: true })
+        window.addEventListener('touchstart', handleInteraction, { capture: true, passive: true })
+        window.addEventListener('keydown', handleInteraction, { capture: true, passive: true })
+        window.addEventListener('wheel', handleInteraction, { capture: true, passive: true })
+        window.addEventListener('scroll', handleInteraction, { capture: true, passive: true })
+      })
+
+    return () => {
+      cleanup()
+    }
   }, [])
 
   // ── Sync audio when track changes ────────────────────────────────────
