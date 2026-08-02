@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { motion } from 'framer-motion'
 import { useScrollStore } from '../store/scrollStore'
 
 // ── Auto Play Controller Component ──────────────────────────────────────
@@ -84,21 +83,6 @@ export default function AutoPlayController({ lenis }: AutoPlayControllerProps) {
       setIsAutoPlaying(false)
     }
   }, [isFinaleViewActive, isAutoPlaying, setIsAutoPlaying])
-
-  const toggleAutoPlay = () => {
-    const nextState = !isAutoPlaying
-    setIsAutoPlaying(nextState)
-
-    if (nextState) {
-      // Kickstart immediate scroll jump of 10px to wake up Lenis/window scroll listeners
-      const currentScroll = window.scrollY || document.documentElement.scrollTop || 0
-      const targetScroll = Math.max(10, currentScroll + 10)
-      window.scrollTo(0, targetScroll)
-      if (lenis) {
-        lenis.scrollTo(targetScroll, { immediate: true })
-      }
-    }
-  }
 
   return null
 }

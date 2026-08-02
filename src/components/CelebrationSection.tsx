@@ -179,25 +179,25 @@ export default function CelebrationSection() {
   const setIsFinaleViewActive = useScrollStore((s) => s.setIsFinaleViewActive)
   const isFinaleViewActive = useScrollStore((s) => s.isFinaleViewActive)
   const isAutoPlaying = useScrollStore((s) => s.isAutoPlaying)
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1)
   const [ripples, setRipples] = useState<RipplePoint[]>([])
 
   // Activates after Raindrop Gallery finishes (~0.96 progress)
-  const isVisible = progress >= 0.96 && step !== 5 && !isFinaleViewActive
+  const isVisible = progress >= 0.96 && step !== 6 && !isFinaleViewActive
 
   // Reset step if user scrolls back into earlier scenes or returns from finale
   useEffect(() => {
     if (progress < 0.94) {
       setStep(1)
       setIsFinaleViewActive(false)
-    } else if (!isFinaleViewActive && step === 5) {
-      setStep(4)
+    } else if (!isFinaleViewActive && step === 6) {
+      setStep(5)
     }
   }, [progress, isFinaleViewActive, step, setIsFinaleViewActive])
 
   const handleFinaleClick = () => {
     setIsFinaleViewActive(true)
-    setStep(5)
+    setStep(6)
   }
 
   // Handle video completion during Auto-Play mode
@@ -205,18 +205,24 @@ export default function CelebrationSection() {
     if (!isAutoPlaying) return
     if (currentStep === 1) setStep(2)
     else if (currentStep === 2) setStep(3)
-    else if (currentStep === 4) handleFinaleClick()
+    else if (currentStep === 4) setStep(5)
   }
 
-  // Auto-advance step 3 (non-video text & image card) after reading time
+  // Auto-advance step 3 and step 5 (non-video text & image cards) after reading time
   useEffect(() => {
-    if (!isAutoPlaying || !isVisible || step !== 3) return
+    if (!isAutoPlaying || !isVisible) return
 
-    const timer = setTimeout(() => {
-      setStep(4)
-    }, 8000)
-
-    return () => clearTimeout(timer)
+    if (step === 3) {
+      const timer = setTimeout(() => {
+        setStep(4)
+      }, 8000)
+      return () => clearTimeout(timer)
+    } else if (step === 5) {
+      const timer = setTimeout(() => {
+        handleFinaleClick()
+      }, 10000)
+      return () => clearTimeout(timer)
+    }
   }, [isAutoPlaying, isVisible, step])
 
   if (!isVisible) return null
@@ -271,7 +277,9 @@ export default function CelebrationSection() {
               ? 'Endless Joy & Love ❤️'
               : step === 3
               ? 'A Special Reminder ✨'
-              : 'Unwrapping The Cake 🎂'}
+              : step === 4
+              ? 'Unwrapping The Cake 🎂'
+              : 'Celebrating Together 💕'}
           </h2>
           <p style={{ fontSize: '0.85rem', color: '#ff99bb', textTransform: 'uppercase', letterSpacing: '3px', margin: '4px 0 0 0' }}>
             {step === 1
@@ -280,7 +288,9 @@ export default function CelebrationSection() {
               ? 'Looking Ahead'
               : step === 3
               ? 'From My Heart'
-              : 'Sweet Surprise'}
+              : step === 4
+              ? 'Sweet Surprise'
+              : 'So Cute 🥰'}
           </p>
         </div>
 
@@ -662,6 +672,140 @@ God bless your new age 💯
               </motion.div>
             </motion.div>
           )}
+
+          {step === 5 && (
+            <motion.div
+              key="step-5"
+              initial={{ opacity: 0, x: 120 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -120 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                width: 'min(94vw, 1000px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-around',
+                flexWrap: 'wrap',
+                gap: '32px',
+                margin: '20px 0',
+              }}
+            >
+              {/* Step 5 Left Side: ASCII Art & Cute Character Card */}
+              <motion.div
+                initial={{ opacity: 0, x: -40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6 }}
+                style={{
+                  flex: '1 1 340px',
+                  maxWidth: '440px',
+                  background: 'rgba(20, 10, 30, 0.8)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  borderRadius: '28px',
+                  padding: '28px 24px',
+                  border: '2px solid rgba(255, 182, 193, 0.7)',
+                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 105, 180, 0.3)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {/* Waving Hello ASCII character */}
+                <motion.pre
+                  animate={{ y: [-3, 3, -3] }}
+                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{
+                    fontFamily: "'Courier New', Courier, monospace",
+                    fontSize: '1rem',
+                    lineHeight: '1.4',
+                    color: '#ffc0cb',
+                    textShadow: '0 0 10px rgba(255, 105, 180, 0.8)',
+                    margin: '0 0 16px 0',
+                    whiteSpace: 'pre',
+                    textAlign: 'left',
+                  }}
+                >
+{`(Hello)✋
+              \\😜
+                 ((>
+                  /\\`}
+                </motion.pre>
+
+                {/* Decorative Heart Divider */}
+                <div style={{ fontSize: '18px', color: '#ff69b4', margin: '8px 0 16px 0', opacity: 0.8 }}>
+                  ── ✨ 💖 ✨ ──
+                </div>
+
+                {/* Cute Ribbon Character ASCII */}
+                <motion.pre
+                  animate={{ scale: [0.98, 1.02, 0.98] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{
+                    fontFamily: "'Courier New', Courier, monospace",
+                    fontSize: '1.05rem',
+                    lineHeight: '1.45',
+                    color: '#ffd700',
+                    textShadow: '0 0 12px rgba(255, 215, 0, 0.7)',
+                    margin: 0,
+                    whiteSpace: 'pre',
+                    textAlign: 'left',
+                  }}
+                >
+{`                    {\\_🎀
+                    (.•.•.)
+                    ()❤️()
+                    ()-‘’-()
+                    So cute 🥰`}
+                </motion.pre>
+              </motion.div>
+
+              {/* Step 5 Right Side: Romantic Message Card */}
+              <motion.div
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                style={{
+                  flex: '1 1 340px',
+                  maxWidth: '460px',
+                  background: 'rgba(255, 255, 255, 0.95)',
+                  borderRadius: '28px',
+                  padding: '36px 30px',
+                  border: '2px solid rgba(255, 182, 193, 0.8)',
+                  boxShadow: '0 20px 60px rgba(212, 86, 122, 0.35), 0 0 30px rgba(255, 192, 203, 0.25)',
+                  textAlign: 'center',
+                }}
+              >
+                <div style={{ fontSize: '42px', marginBottom: '12px' }}>📷</div>
+                <h3
+                  style={{
+                    fontFamily: "'Great Vibes', cursive",
+                    color: '#d4567a',
+                    fontSize: '2.5rem',
+                    margin: '0 0 14px 0',
+                    textShadow: '0 2px 8px rgba(212, 86, 122, 0.2)',
+                  }}
+                >
+                  Celebrating Together
+                </h3>
+                <p
+                  style={{
+                    fontFamily: "'Dancing Script', cursive",
+                    fontSize: '1.35rem',
+                    color: '#442233',
+                    lineHeight: '1.7',
+                    margin: 0,
+                    fontWeight: 600,
+                  }}
+                >
+                  I really wish we could have celebrated your birthday together. I wanted to send you a gift, but I was scared because I didn’t know how you’d take it. But now I have your picture in front of me, and it’s like we’re celebrating together. I even zoomed in on your photo you look so beautiful.
+                </p>
+                <div style={{ marginTop: '16px', fontSize: '18px', color: '#d4567a', fontWeight: 600 }}>
+                  🎀 So cute 🥰 🎀
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
         </AnimatePresence>
 
         {/* Bottom Interactive Navigation Controls */}
@@ -791,7 +935,49 @@ God bless your new age 💯
                 ← Back
               </button>
 
-              {/* Step 4 Final Next Button: Takes to 3D Fireworks Finale View */}
+              {/* Step 4 Next Button: Takes to Step 5 */}
+              <button
+                onClick={() => setStep(5)}
+                style={{
+                  background: 'linear-gradient(135deg, #d4567a, #ff69b4)',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '30px',
+                  padding: '14px 36px',
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  boxShadow: '0 10px 30px rgba(212, 86, 122, 0.5), 0 0 20px rgba(255, 105, 180, 0.4)',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s',
+                }}
+              >
+                Next ✨
+              </button>
+            </>
+          )}
+
+          {step === 5 && (
+            <>
+              {/* Step 5 Back Button: Takes to Step 4 */}
+              <button
+                onClick={() => setStep(4)}
+                style={{
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  color: '#d4567a',
+                  border: '1.5px solid rgba(255, 182, 193, 0.8)',
+                  borderRadius: '30px',
+                  padding: '14px 28px',
+                  fontSize: '1.05rem',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s',
+                }}
+              >
+                ← Back
+              </button>
+
+              {/* Step 5 Final Next Button: Takes to 3D Fireworks Finale View */}
               <button
                 onClick={handleFinaleClick}
                 style={{
