@@ -25,8 +25,28 @@ export default function MusicPlayer() {
   const [isMuted, setIsMuted] = useState(false)
   const audioRef = useRef<HTMLAudioElement>(null)
   const bgMusicVolume = useScrollStore((s) => s.bgMusicVolume)
+  const isVoicePlaying = useScrollStore((s) => s.isVoicePlaying)
+  const wasPlayingBeforeVoiceRef = useRef(false)
 
   const currentTrack = PLAYLIST[trackIndex]
+
+  // ── Voice Note Pause/Resume Handler ──────────────────────────────────────
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    if (isVoicePlaying) {
+      if (isPlaying && !audio.paused) {
+        wasPlayingBeforeVoiceRef.current = true
+        audio.pause()
+      }
+    } else {
+      if (wasPlayingBeforeVoiceRef.current && isPlaying) {
+        wasPlayingBeforeVoiceRef.current = false
+        audio.play().catch(() => {})
+      }
+    }
+  }, [isVoicePlaying, isPlaying])
 
   // ── Smooth Volume Adjustment for Background Music Ducking ───────────────
   useEffect(() => {
@@ -113,18 +133,24 @@ export default function MusicPlayer() {
     audioRef.current.playbackRate = 1.0
     audioRef.current.load()
     audioRef.current.playbackRate = 1.0
-    if (isPlaying) {
+    if (isPlaying && !isVoicePlaying) {
       audioRef.current.play().catch(() => { /* Autoplay fallback */ })
     }
-  }, [trackIndex])
+  }, [trackIndex, isPlaying, isVoicePlaying])
 
   const togglePlay = () => {
     if (!audioRef.current) return
     if (isPlaying) {
+      wasPlayingBeforeVoiceRef.current = false
       audioRef.current.pause()
       setIsPlaying(false)
     } else {
-      audioRef.current.play().then(() => setIsPlaying(true))
+      setIsPlaying(true)
+      if (!isVoicePlaying) {
+        audioRef.current.play().then(() => setIsPlaying(true))
+      } else {
+        wasPlayingBeforeVoiceRef.current = true
+      }
     }
   }
 
@@ -177,8 +203,8 @@ export default function MusicPlayer() {
       >
         {/* Animated Vinyl / Music Icon */}
         <motion.div
-          animate={isPlaying ? { rotate: 360 } : { rotate: 0 }}
-          transition={isPlaying ? { duration: 4, repeat: Infinity, ease: 'linear' } : {}}
+          animate={isPlaying && !isVoicePlaying ? { rotate: 360 } : { rotate: 0 }}
+          transition={isPlaying && !isVoicePlaying ? { duration: 4, repeat: Infinity, ease: 'linear' } : {}}
           onClick={togglePlay}
           style={{
             fontSize: '1.35rem',
@@ -190,7 +216,7 @@ export default function MusicPlayer() {
           }}
           title={isPlaying ? 'Pause' : 'Play'}
         >
-          {isPlaying ? '🎵' : '🎼'}
+          {isPlaying && !isVoicePlaying ? '🎵' : '🎼'}
         </motion.div>
 
         {/* Current Track & Artist Display */}
@@ -224,7 +250,7 @@ export default function MusicPlayer() {
             </motion.span>
           </AnimatePresence>
           <span style={{ fontSize: '0.65rem', color: '#885566', textTransform: 'uppercase', letterSpacing: '1px' }}>
-            Track {trackIndex + 1} of {PLAYLIST.length} • {isPlaying ? 'Playing ♪' : 'Paused'}
+            Track {trackIndex + 1} of {PLAYLIST.length} • {isVoicePlaying ? 'Paused for voice 🎙️' : isPlaying ? 'Playing ♪' : 'Paused'}
           </span>
         </div>
 

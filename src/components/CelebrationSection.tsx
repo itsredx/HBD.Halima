@@ -169,7 +169,7 @@ function RippleRings() {
 
 // ── Voice Note Player Card Component ─────────────────────────────────────
 function VoiceNotePlayerCard({ onAudioEnded }: { onAudioEnded?: () => void }) {
-  const setBgMusicVolume = useScrollStore((s) => s.setBgMusicVolume)
+  const setIsVoicePlaying = useScrollStore((s) => s.setIsVoicePlaying)
   const audioRef = useRef<HTMLAudioElement>(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
@@ -177,13 +177,13 @@ function VoiceNotePlayerCard({ onAudioEnded }: { onAudioEnded?: () => void }) {
 
   useEffect(() => {
     return () => {
-      // Restore background music volume when leaving or unmounting
+      // Pause voice and notify store when leaving or unmounting
       if (audioRef.current) {
         audioRef.current.pause()
       }
-      setBgMusicVolume(1.0)
+      setIsVoicePlaying(false)
     }
-  }, [setBgMusicVolume])
+  }, [setIsVoicePlaying])
 
   const togglePlayPause = () => {
     const audio = audioRef.current
@@ -192,11 +192,11 @@ function VoiceNotePlayerCard({ onAudioEnded }: { onAudioEnded?: () => void }) {
     if (isPlaying) {
       audio.pause()
       setIsPlaying(false)
-      setBgMusicVolume(1.0)
+      setIsVoicePlaying(false)
     } else {
       audio.play().then(() => {
         setIsPlaying(true)
-        setBgMusicVolume(0.15) // Lower background music to 15% so voice is clear
+        setIsVoicePlaying(true)
       }).catch((err) => {
         console.error('Audio play error:', err)
       })
@@ -217,7 +217,7 @@ function VoiceNotePlayerCard({ onAudioEnded }: { onAudioEnded?: () => void }) {
 
   const handleEnded = () => {
     setIsPlaying(false)
-    setBgMusicVolume(1.0) // Restore background music
+    setIsVoicePlaying(false)
     if (onAudioEnded) {
       onAudioEnded()
     }
@@ -266,6 +266,14 @@ function VoiceNotePlayerCard({ onAudioEnded }: { onAudioEnded?: () => void }) {
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
         onEnded={handleEnded}
+        onPlay={() => {
+          setIsPlaying(true)
+          setIsVoicePlaying(true)
+        }}
+        onPause={() => {
+          setIsPlaying(false)
+          setIsVoicePlaying(false)
+        }}
       />
 
       {/* Mic Badge Icon */}
@@ -880,7 +888,8 @@ export default function CelebrationSection() {
                 transition={{ duration: 0.6, delay: 0.1 }}
                 style={{
                   flex: '1 1 340px',
-                  maxWidth: '460px',
+                  maxWidth: '600px',
+                  maxHeight: '500px',
                   background: 'rgba(255, 255, 255, 0.95)',
                   borderRadius: '28px',
                   padding: '36px 30px',
@@ -981,8 +990,8 @@ God bless your new age 💯
                 >
 {`(Hello)✋
         \\😜
-            ((>
-            /\\`}
+          ((>
+          /\\`}
                 </motion.pre>
 
                 {/* Decorative Heart Divider */}

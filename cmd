@@ -18,3 +18,6 @@ git status
 ffmpeg -y -i public/voice.mp4 -vn -c:a libmp3lame -b:a 192k public/voice.mp3
 pnpm exec tsc --noEmit
 pnpm run build
+pnpm exec tsc --noEmit
+pnpm run build
+pnpm exec tsc --noEmit
