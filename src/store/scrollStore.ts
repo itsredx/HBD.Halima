@@ -7,6 +7,8 @@ interface ScrollState {
   setIsFinaleViewActive: (active: boolean) => void
   isAutoPlaying: boolean
   setIsAutoPlaying: (active: boolean) => void
+  bgMusicVolume: number
+  setBgMusicVolume: (volume: number) => void
 }
 
 export const useScrollStore = create<ScrollState>((set) => ({
@@ -20,5 +22,7 @@ export const useScrollStore = create<ScrollState>((set) => ({
   setIsFinaleViewActive: (isFinaleViewActive) => set({ isFinaleViewActive }),
   isAutoPlaying: false,
   setIsAutoPlaying: (isAutoPlaying) => set({ isAutoPlaying }),
+  bgMusicVolume: 1.0,
+  setBgMusicVolume: (bgMusicVolume) => set({ bgMusicVolume }),
 }))
 

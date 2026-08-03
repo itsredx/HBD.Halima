@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useScrollStore } from '../store/scrollStore'
 
 // ── Romantic Playlist Data ──────────────────────────────────────────────
 interface Track {
@@ -23,8 +24,35 @@ export default function MusicPlayer() {
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
   const audioRef = useRef<HTMLAudioElement>(null)
+  const bgMusicVolume = useScrollStore((s) => s.bgMusicVolume)
 
   const currentTrack = PLAYLIST[trackIndex]
+
+  // ── Smooth Volume Adjustment for Background Music Ducking ───────────────
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    const targetVolume = bgMusicVolume
+    const step = 0.05
+    const intervalTime = 30
+
+    const interval = setInterval(() => {
+      if (!audio) {
+        clearInterval(interval)
+        return
+      }
+      const diff = targetVolume - audio.volume
+      if (Math.abs(diff) <= step) {
+        audio.volume = targetVolume
+        clearInterval(interval)
+      } else {
+        audio.volume += diff > 0 ? step : -step
+      }
+    }, intervalTime)
+
+    return () => clearInterval(interval)
+  }, [bgMusicVolume])
 
   // ── Autoplay on mount & initial interaction ─────────────────────────────
   useEffect(() => {

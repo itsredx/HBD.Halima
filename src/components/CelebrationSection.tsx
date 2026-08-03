@@ -167,6 +167,255 @@ function RippleRings() {
   )
 }
 
+// ── Voice Note Player Card Component ─────────────────────────────────────
+function VoiceNotePlayerCard({ onAudioEnded }: { onAudioEnded?: () => void }) {
+  const setBgMusicVolume = useScrollStore((s) => s.setBgMusicVolume)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [currentTime, setCurrentTime] = useState(0)
+  const [duration, setDuration] = useState(0)
+
+  useEffect(() => {
+    return () => {
+      // Restore background music volume when leaving or unmounting
+      if (audioRef.current) {
+        audioRef.current.pause()
+      }
+      setBgMusicVolume(1.0)
+    }
+  }, [setBgMusicVolume])
+
+  const togglePlayPause = () => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    if (isPlaying) {
+      audio.pause()
+      setIsPlaying(false)
+      setBgMusicVolume(1.0)
+    } else {
+      audio.play().then(() => {
+        setIsPlaying(true)
+        setBgMusicVolume(0.15) // Lower background music to 15% so voice is clear
+      }).catch((err) => {
+        console.error('Audio play error:', err)
+      })
+    }
+  }
+
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      setCurrentTime(audioRef.current.currentTime)
+    }
+  }
+
+  const handleLoadedMetadata = () => {
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration)
+    }
+  }
+
+  const handleEnded = () => {
+    setIsPlaying(false)
+    setBgMusicVolume(1.0) // Restore background music
+    if (onAudioEnded) {
+      onAudioEnded()
+    }
+  }
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const time = Number(e.target.value)
+    if (audioRef.current) {
+      audioRef.current.currentTime = time
+      setCurrentTime(time)
+    }
+  }
+
+  const formatTime = (timeInSec: number) => {
+    if (isNaN(timeInSec) || timeInSec === 0) return '0:00'
+    const minutes = Math.floor(timeInSec / 60)
+    const seconds = Math.floor(timeInSec % 60)
+    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.94, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.94, y: -20 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      style={{
+        width: 'min(94vw, 560px)',
+        background: 'rgba(255, 255, 255, 0.95)',
+        borderRadius: '32px',
+        padding: '36px 32px',
+        border: '2px solid rgba(255, 182, 193, 0.85)',
+        boxShadow: '0 24px 70px rgba(212, 86, 122, 0.35), 0 0 35px rgba(255, 105, 180, 0.25)',
+        textAlign: 'center',
+        position: 'relative',
+        zIndex: 10,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        margin: '20px 0',
+      }}
+    >
+      <audio
+        ref={audioRef}
+        src="/voice.mp3"
+        onTimeUpdate={handleTimeUpdate}
+        onLoadedMetadata={handleLoadedMetadata}
+        onEnded={handleEnded}
+      />
+
+      {/* Mic Badge Icon */}
+      <div
+        style={{
+          width: '72px',
+          height: '72px',
+          borderRadius: '50%',
+          background: 'linear-gradient(135deg, #ff69b4, #d4567a)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: '32px',
+          boxShadow: '0 10px 25px rgba(212, 86, 122, 0.4), 0 0 20px rgba(255, 105, 180, 0.3)',
+          marginBottom: '16px',
+        }}
+      >
+        🎙️
+      </div>
+
+      <h3
+        style={{
+          fontFamily: "'Great Vibes', cursive",
+          color: '#d4567a',
+          fontSize: '2.6rem',
+          margin: '0 0 8px 0',
+          textShadow: '0 2px 8px rgba(212, 86, 122, 0.2)',
+        }}
+      >
+        A Voice Note For You
+      </h3>
+
+      <p
+        style={{
+          fontFamily: "'Dancing Script', cursive",
+          fontSize: '1.25rem',
+          color: '#552233',
+          lineHeight: '1.5',
+          margin: '0 0 24px 0',
+          fontWeight: 600,
+        }}
+      >
+        "I recorded this special message just for you. Click play to listen ❤️"
+      </p>
+
+      {/* Animated Equalizer Waveform Bars when playing */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '6px',
+          height: '40px',
+          marginBottom: '20px',
+        }}
+      >
+        {[0.4, 0.8, 0.5, 1.0, 0.7, 0.9, 0.6, 0.85, 0.45, 0.75, 0.95, 0.5].map((heightScale, idx) => (
+          <motion.div
+            key={idx}
+            animate={
+              isPlaying
+                ? { height: [`${12 * heightScale}px`, `${38 * heightScale}px`, `${12 * heightScale}px`] }
+                : { height: '8px' }
+            }
+            transition={
+              isPlaying
+                ? {
+                    duration: 0.6 + (idx % 4) * 0.15,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                    delay: idx * 0.05,
+                  }
+                : { duration: 0.3 }
+            }
+            style={{
+              width: '6px',
+              borderRadius: '4px',
+              background: 'linear-gradient(180deg, #ff69b4, #d4567a)',
+              boxShadow: isPlaying ? '0 0 8px rgba(255, 105, 180, 0.6)' : 'none',
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Big Play / Pause Button */}
+      <motion.button
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.95 }}
+        onClick={togglePlayPause}
+        style={{
+          width: '76px',
+          height: '76px',
+          borderRadius: '50%',
+          background: 'linear-gradient(135deg, #d4567a, #ff69b4)',
+          border: '3px solid #ffffff',
+          color: '#ffffff',
+          fontSize: '2rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          boxShadow: '0 12px 30px rgba(212, 86, 122, 0.45), 0 0 25px rgba(255, 105, 180, 0.35)',
+          marginBottom: '20px',
+        }}
+      >
+        {isPlaying ? '⏸️' : '▶️'}
+      </motion.button>
+
+      {/* Audio Timeline & Seek Slider */}
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <input
+          type="range"
+          min={0}
+          max={duration || 100}
+          value={currentTime}
+          onChange={handleSeek}
+          style={{
+            width: '100%',
+            accentColor: '#d4567a',
+            cursor: 'pointer',
+            height: '6px',
+            borderRadius: '3px',
+          }}
+        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#884455', fontWeight: 600 }}>
+          <span>{formatTime(currentTime)}</span>
+          <span>{formatTime(duration)}</span>
+        </div>
+      </div>
+
+      {/* Status Note */}
+      <div
+        style={{
+          marginTop: '16px',
+          fontSize: '0.85rem',
+          color: '#d4567a',
+          fontWeight: 600,
+          background: 'rgba(255, 192, 203, 0.25)',
+          padding: '6px 16px',
+          borderRadius: '20px',
+          border: '1px solid rgba(255, 182, 193, 0.6)',
+        }}
+      >
+        {isPlaying ? '🎵 Background music lowered • Voice playing...' : '✨ Press play to listen'}
+      </div>
+    </motion.div>
+  )
+}
+
 // ── Fullscreen Post-Raindrop Celebration Section Component ────────────────
 interface RipplePoint {
   id: number
@@ -179,25 +428,25 @@ export default function CelebrationSection() {
   const setIsFinaleViewActive = useScrollStore((s) => s.setIsFinaleViewActive)
   const isFinaleViewActive = useScrollStore((s) => s.isFinaleViewActive)
   const isAutoPlaying = useScrollStore((s) => s.isAutoPlaying)
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1)
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7>(1)
   const [ripples, setRipples] = useState<RipplePoint[]>([])
 
   // Activates after Raindrop Gallery finishes (~0.96 progress)
-  const isVisible = progress >= 0.96 && step !== 6 && !isFinaleViewActive
+  const isVisible = progress >= 0.96 && step !== 7 && !isFinaleViewActive
 
   // Reset step if user scrolls back into earlier scenes or returns from finale
   useEffect(() => {
     if (progress < 0.94) {
       setStep(1)
       setIsFinaleViewActive(false)
-    } else if (!isFinaleViewActive && step === 6) {
-      setStep(5)
+    } else if (!isFinaleViewActive && step === 7) {
+      setStep(6)
     }
   }, [progress, isFinaleViewActive, step, setIsFinaleViewActive])
 
   const handleFinaleClick = () => {
     setIsFinaleViewActive(true)
-    setStep(6)
+    setStep(7)
   }
 
   // Handle video completion during Auto-Play mode
@@ -219,7 +468,7 @@ export default function CelebrationSection() {
       return () => clearTimeout(timer)
     } else if (step === 5) {
       const timer = setTimeout(() => {
-        handleFinaleClick()
+        setStep(6)
       }, 10000)
       return () => clearTimeout(timer)
     }
@@ -279,7 +528,9 @@ export default function CelebrationSection() {
               ? 'A Special Reminder ✨'
               : step === 4
               ? 'Unwrapping The Cake 🎂'
-              : 'Celebrating Together 💕'}
+              : step === 5
+              ? 'Celebrating Together 💕'
+              : 'A Voice From My Heart 🎙️'}
           </h2>
           <p style={{ fontSize: '0.85rem', color: '#ff99bb', textTransform: 'uppercase', letterSpacing: '3px', margin: '4px 0 0 0' }}>
             {step === 1
@@ -290,7 +541,9 @@ export default function CelebrationSection() {
               ? 'From My Heart'
               : step === 4
               ? 'Sweet Surprise'
-              : 'So Cute 🥰'}
+              : step === 5
+              ? 'So Cute 🥰'
+              : 'Listen With Love ❤️'}
           </p>
         </div>
 
@@ -727,9 +980,9 @@ God bless your new age 💯
                   }}
                 >
 {`(Hello)✋
-              \\😜
-                 ((>
-                  /\\`}
+        \\😜
+            ((>
+            /\\`}
                 </motion.pre>
 
                 {/* Decorative Heart Divider */}
@@ -804,6 +1057,24 @@ God bless your new age 💯
                   🎀 So cute 🥰 🎀
                 </div>
               </motion.div>
+            </motion.div>
+          )}
+
+          {step === 6 && (
+            <motion.div
+              key="step-6"
+              initial={{ opacity: 0, x: 120 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -120 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <VoiceNotePlayerCard
+                onAudioEnded={() => {
+                  if (isAutoPlaying) {
+                    handleFinaleClick()
+                  }
+                }}
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -977,7 +1248,49 @@ God bless your new age 💯
                 ← Back
               </button>
 
-              {/* Step 5 Final Next Button: Takes to 3D Fireworks Finale View */}
+              {/* Step 5 Next Button: Takes to Step 6 Voice Note */}
+              <button
+                onClick={() => setStep(6)}
+                style={{
+                  background: 'linear-gradient(135deg, #d4567a, #ff69b4)',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '30px',
+                  padding: '14px 36px',
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  boxShadow: '0 10px 30px rgba(212, 86, 122, 0.5), 0 0 20px rgba(255, 105, 180, 0.4)',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s',
+                }}
+              >
+                Next 🎙️
+              </button>
+            </>
+          )}
+
+          {step === 6 && (
+            <>
+              {/* Step 6 Back Button: Takes to Step 5 */}
+              <button
+                onClick={() => setStep(5)}
+                style={{
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  color: '#d4567a',
+                  border: '1.5px solid rgba(255, 182, 193, 0.8)',
+                  borderRadius: '30px',
+                  padding: '14px 28px',
+                  fontSize: '1.05rem',
+                  fontWeight: 600,
+                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s',
+                }}
+              >
+                ← Back
+              </button>
+
+              {/* Step 6 Final Next Button: Takes to 3D Fireworks Finale View */}
               <button
                 onClick={handleFinaleClick}
                 style={{
