@@ -889,7 +889,6 @@ export default function CelebrationSection() {
                 style={{
                   flex: '1 1 340px',
                   maxWidth: '600px',
-                  maxHeight: '500px',
                   background: 'rgba(255, 255, 255, 0.95)',
                   borderRadius: '28px',
                   padding: '36px 30px',
